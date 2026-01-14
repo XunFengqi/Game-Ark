@@ -1,0 +1,8 @@
+{
+    "api_key": "YOUR_STEAM_API_KEY_HERE",
+    "steam_id": "YOUR_STEAM_ID_HERE",
+    "family_share_ids": [
+        123456,
+        789012
+    ]
+}

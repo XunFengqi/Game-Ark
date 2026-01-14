@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Ark | XunFengqi</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Rajdhani:wght@500;600;700&family=Fira+Code:wght@400;500&family=Great+Vibes&display=swap" rel="stylesheet">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.7.0/vanilla-tilt.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    
+    <style>
+        :root {
+            --bg-deep: #050505;
+            --card-bg: #0f1012;
+            --card-surface: #16181b;
+            --sidebar-bg: #0b0c0e;
+            
+            --accent-cyan: #00f0ff; 
+            --accent-gold: #cba135; 
+            
+            --text-main: #e0e0e0;
+            --text-muted: #5c6370;
+            --border-light: rgba(255, 255, 255, 0.08);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            margin: 0; padding: 0;
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--border-light);
+            display: flex; flex-direction: column;
+            padding: 40px 30px;
+            z-index: 10;
+            box-shadow: 5px 0 30px rgba(0,0,0,0.5);
+        }
+        
+        .brand-block {
+            margin-bottom: 50px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-light);
+        }
+        .brand-title {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+        .brand-subtitle {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.7rem;
+            color: var(--accent-cyan);
+            margin-top: 5px;
+            opacity: 0.8;
+        }
+
+        .nav-group {
+            font-family: 'Fira Code';
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+            margin-top: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-item {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid transparent;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: #666;
+        }
+        
+        .nav-item.active {
+            background: rgba(0, 240, 255, 0.05);
+            border-color: rgba(0, 240, 255, 0.3);
+            color: #fff;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.1);
+        }
+        .nav-item:hover:not(.active) {
+            background: rgba(255,255,255,0.03);
+            color: #ccc;
+        }
+
+        .status-dot { 
+            width: 8px; height: 8px; border-radius: 50%; 
+            background: #333; border: 1px solid #444; 
+            transition: 0.3s; 
+        }
+        .nav-item.active .status-dot {
+            background: var(--accent-cyan);
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 8px var(--accent-cyan);
+        }
+
+        .viewport {
+            flex-grow: 1; display: flex; justify-content: center; align-items: center;
+            perspective: 1500px; 
+            background: radial-gradient(circle at center, #151515 0%, #050505 80%);
+        }
+
+        .certificate {
+            width: 1000px; height: 750px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-light); border-radius: 12px;
+            position: relative; 
+            box-shadow: 0 50px 100px -20px rgba(0,0,0,0.9);
+            transform-style: preserve-3d; 
+            display: flex; flex-direction: column; overflow: hidden;
+        }
+
+        .cert-top-bar { 
+            height: 4px; width: 100%; 
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-gold)); 
+        }
+        
+        .cert-body { 
+            flex-grow: 1; padding: 40px 50px; 
+            display: flex; flex-direction: column; height: 100%; 
+        }
+
+        .header-row {
+            display: flex; justify-content: space-between; align-items: flex-end;
+            margin-bottom: 30px; border-bottom: 1px solid var(--border-light); padding-bottom: 20px;
+        }
+        .title-block h1 { 
+            font-family: 'Rajdhani', sans-serif; font-size: 2.5rem; margin: 0; color: #fff; 
+            text-transform: uppercase; letter-spacing: 2px; 
+        }
+        .cert-id { text-align: right; }
+        .id-label { font-size: 0.7rem; color: var(--text-muted); letter-spacing: 1px; }
+        .id-value { font-family: 'Fira Code', monospace; color: var(--accent-gold); font-size: 1rem; }
+
+        .edition-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid #333;
+            color: #aaa;
+            font-family: 'Rajdhani'; font-weight: 600;
+            font-size: 0.9rem; padding: 4px 10px; border-radius: 4px;
+            margin-top: 8px; letter-spacing: 1px;
+        }
+
+        .identity-row { display: flex; gap: 30px; margin-bottom: 30px; align-items: center; }
+        
+        .avatar-frame { 
+            width: 80px; height: 80px; border: 2px solid var(--border-light); 
+            padding: 4px; border-radius: 50%; position: relative; 
+        }
+        .avatar-frame img { 
+            width: 100%; height: 100%; border-radius: 50%; 
+            object-fit: cover; filter: grayscale(20%); 
+        }
+        .status-ind { 
+            position: absolute; bottom: 5px; right: 5px; width: 12px; height: 12px; 
+            background: var(--accent-cyan); border-radius: 50%; 
+            box-shadow: 0 0 10px var(--accent-cyan); border: 2px solid var(--card-bg);
+        }
+        
+        .user-meta h2 { margin: 0; font-family: 'Rajdhani'; font-size: 1.8rem; }
+        .uid { font-family: 'Fira Code'; color: var(--text-muted); font-size: 0.9rem; margin-top: 5px; }
+
+        .key-fingerprint { 
+            flex-grow: 1; background: rgba(0,0,0,0.3); 
+            border: 1px solid var(--border-light); border-radius: 6px; 
+            padding: 8px 15px; 
+        }
+        .key-label { 
+            display: flex; justify-content: space-between; 
+            font-size: 0.65rem; color: var(--text-muted); 
+        }
+        .key-visual { height: 4px; width: 100%; display: flex; gap: 2px; margin-top: 5px; }
+        .bit { flex-grow: 1; background: #333; } 
+        .bit.on { background: var(--accent-cyan); opacity: 0.6; }
+
+        .asset-container {
+            flex-grow: 1; overflow-y: auto; margin-bottom: 20px;
+            border: 1px solid var(--border-light); border-radius: 8px;
+            background: var(--card-surface); min-height: 0; 
+        }
+
+        .asset-container::-webkit-scrollbar { width: 6px; }
+        .asset-container::-webkit-scrollbar-track { background: #111; }
+        .asset-container::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+        .asset-container::-webkit-scrollbar-thumb:hover { background: var(--accent-cyan); }
+
+        .asset-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+
+        .asset-table th {
+            text-align: left; padding: 12px 20px;
+            color: var(--text-muted); font-weight: 500; font-size: 0.75rem;
+            border-bottom: 1px solid var(--border-light); background: #1a1c20;
+            position: sticky; top: 0; z-index: 5; font-family: 'Rajdhani'; letter-spacing: 1px;
+        }
+        .asset-table td { padding: 10px 20px; border-bottom: 1px solid rgba(255,255,255,0.03); }
+        .asset-table tr:hover { background: rgba(255,255,255,0.05); cursor: pointer; }
+
+        .game-row { display: flex; align-items: center; gap: 15px; }
+        .game-thumb { width: 50px; height: 24px; object-fit: cover; border-radius: 2px; }
+        .tag-shared { 
+            font-size: 0.65rem; background: rgba(255, 71, 87, 0.15); 
+            color: #ff4757; padding: 1px 5px; border-radius: 3px; 
+            border: 1px solid rgba(255, 71, 87, 0.3); margin-left: 8px; 
+            font-weight: 600; font-family: 'Fira Code'; 
+        }
+
+        .footer-row { 
+            display: flex; justify-content: space-between; align-items: center; 
+            border-top: 1px solid var(--border-light); padding-top: 20px; flex-shrink: 0; 
+        }
+        
+        .signature-block { display: flex; flex-direction: column; gap: 2px; }
+ 
+        .sig-img {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.8rem; font-weight: bold;
+
+            background: linear-gradient(45deg, var(--accent-cyan), #ff00ff, var(--accent-gold));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+
+            filter: drop-shadow(0 0 3px rgba(0, 240, 255, 0.5));
+            transform: rotate(-4deg); margin-bottom: -8px;
+        }
+        .sig-label { font-size: 0.7rem; color: var(--text-muted); letter-spacing: 1px; }
+
+        .hash-display { 
+            font-family: 'Fira Code', monospace; font-size: 0.65rem; color: var(--text-muted); 
+            max-width: 300px; word-break: break-all; text-align: right; 
+            border-right: 2px solid var(--accent-gold); padding-right: 10px; 
+        }
+        .qr-box { background: #fff; padding: 4px; border-radius: 4px; width: 68px; height: 68px; }
+
+        /* ============================
+           6. 弹窗 (Modal)
+           ============================ */
+        .modal-overlay { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.9); z-index: 999; 
+            display: none; justify-content: center; align-items: center; 
+            backdrop-filter: blur(5px); 
+        }
+        .modal-card { 
+            width: 600px; max-height: 80vh; background: var(--card-bg); 
+            border: 1px solid var(--accent-cyan); border-radius: 12px; 
+            display: flex; flex-direction: column; 
+            box-shadow: 0 0 50px rgba(0,240,255,0.1); 
+        }
+        .modal-header { 
+            padding: 20px 25px; border-bottom: 1px solid var(--border-light); 
+            display: flex; justify-content: space-between; align-items: center; 
+            background: rgba(0, 240, 255, 0.03); 
+        }
+        .ach-scroll { overflow-y: auto; padding: 20px; }
+        .ach-row { 
+            display: flex; gap: 15px; margin-bottom: 15px; padding-bottom: 15px; 
+            border-bottom: 1px solid rgba(255,255,255,0.05); 
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="brand-block">
+            <div class="brand-title">GAME ARK</div>
+            <div class="brand-subtitle">// DIGITAL ASSET NEXUS</div>
+        </div>
+
+        <div class="nav-group">Connected</div>
+        <div class="nav-item active">
+            <span>STEAM</span>
+            <div class="status-dot"></div>
+        </div>
+
+        <div class="nav-group">Integrations (Offline)</div>
+        <div class="nav-item">
+            <span>EPIC GAMES</span>
+            <div class="status-dot"></div>
+        </div>
+        <div class="nav-item">
+            <span>XBOX LIVE</span>
+            <div class="status-dot"></div>
+        </div>
+        <div class="nav-item">
+            <span>PLAYSTATION</span>
+            <div class="status-dot"></div>
+        </div>
+        <div class="nav-item">
+            <span>BATTLE.NET</span>
+            <div class="status-dot"></div>
+        </div>
+        <div class="nav-item">
+            <span>UBISOFT</span>
+            <div class="status-dot"></div>
+        </div>
+        <div class="nav-item">
+            <span>EA ORIGIN</span>
+            <div class="status-dot"></div>
+        </div>
+    </div>
+
+    <div class="viewport">
+        <div class="certificate" id="certCard" 
+             data-tilt data-tilt-max="1.2" data-tilt-speed="1000" data-tilt-glare data-tilt-max-glare="0.05">
+            
+            <div class="cert-top-bar"></div>
+
+            <div class="cert-body">
+                
+                <div class="header-row">
+                    <div class="title-block">
+                        <h1>Proof of Asset</h1>
+                        <div class="edition-badge">STEAM</div>
+                    </div>
+                    <div class="cert-id">
+                        <div class="id-label">CERTIFICATE UID</div>
+                        <div class="id-value" id="certId">LOADING...</div>
+                    </div>
+                </div>
+
+                <div class="identity-row">
+                    <div class="avatar-frame">
+                        <img id="uAvatar" src="">
+                        <div class="status-ind"></div>
+                    </div>
+                    <div class="user-meta">
+                        <h2 id="uName">...</h2>
+                        <div class="uid">STEAM_ID: <span id="uId" style="color:#fff">...</span></div>
+                    </div>
+                    
+                    <div class="key-fingerprint">
+                        <div class="key-label">
+                            <span>RSA-2048 PUBLIC KEY FINGERPRINT</span>
+                            <span style="color:var(--accent-cyan)">VERIFIED</span>
+                        </div>
+                        <div class="key-visual" id="keyVis"></div>
+                        <div style="font-family:'Fira Code'; font-size:0.55rem; color:#555; margin-top:2px;">
+                            00:a1:b2:c3:d4:e5:f6... (Authority Key Identifier)
+                        </div>
+                    </div>
+                </div>
+
+                <div class="asset-container">
+                    <table class="asset-table">
+                        <thead>
+                            <tr>
+                                <th>ASSET NAME</th>
+                                <th>LICENSE TYPE</th>
+                                <th>PLAYTIME</th>
+                                <th>COMPLETION</th>
+                            </tr>
+                        </thead>
+                        <tbody id="assetBody">
+                            </tbody>
+                    </table>
+                </div>
+
+                <div class="footer-row">
+                    <div class="signature-block">
+                        <div class="sig-img">XunFengqi</div>
+                        <div class="sig-label">AUTHORIZED ISSUER</div>
+                    </div>
+
+                    <div class="hash-display">
+                        <div style="color:var(--text-muted); margin-bottom:2px;">CRYPTOGRAPHIC HASH</div>
+                        <span id="sigHash">LOADING...</span>
+                    </div>
+
+                    <div class="qr-box" id="qrcode"></div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modal" onclick="closeModal()">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3 style="margin:0; font-family:'Rajdhani'; font-size:1.5rem; color:var(--accent-cyan);" id="mTitle">Game</h3>
+                <div style="cursor:pointer; color:#fff;" onclick="closeModal()">[ESC]</div>
+            </div>
+            <div class="ach-scroll" id="mList"></div>
+        </div>
+    </div>
+
+    <script>
+        let globalData = null;
+
+        async function init() {
+            try {
+                const res = await fetch('output/signed_proof.json');
+                const json = await res.json();
+                
+                const data = json.data; 
+                globalData = data.assets;
+
+                document.getElementById('uName').innerText = data.owner.nickname;
+                document.getElementById('uId').innerText = data.owner.steam_id;
+                document.getElementById('uAvatar').src = data.owner.avatar;
+                document.getElementById('certId').innerText = data.certificate.id;
+                document.getElementById('sigHash').innerText = json.signature;
+
+                const keyVis = document.getElementById('keyVis');
+                let bits = '';
+                for(let i=0; i<60; i++) {
+                    const isOn = Math.random() > 0.5 ? 'on' : '';
+                    bits += `<div class="bit ${isOn}"></div>`;
+                }
+                keyVis.innerHTML = bits;
+
+                const qrText = `GAME ARK ASSET PROOF\nOwner: ${data.owner.nickname}\nID: ${data.owner.steam_id}\nTotal: ${data.assets.length}\nDate: ${data.certificate.issue_date}\nSig: XunFengqi`;
+                new QRCode(document.getElementById("qrcode"), {
+                    text: qrText, width: 60, height: 60,
+                    colorDark: "#000000", colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.L
+                });
+
+                const tbody = document.getElementById('assetBody');
+                let html = '';
+                data.assets.forEach((game, index) => {
+
+                    const sharedTag = game.is_shared 
+                        ? `<span class="tag-shared">SHARED</span>` 
+                        : ``;
+                    
+                    const licenseType = game.is_shared ? "FAMILY SHARE" : "PERMANENT";
+                    const playtimeStr = game.playtime === "N/A" ? "--" : game.playtime + "h";
+                    
+                    let progressColor = '#333';
+                    if (game.achievement_rate == 100) progressColor = 'var(--accent-gold)';
+                    else if (game.achievement_rate > 50) progressColor = 'var(--accent-cyan)';
+
+                    html += `
+                        <tr onclick="openModal(${index})">
+                            <td>
+                                <div class="game-row">
+                                    <img src="${game.image}" class="game-thumb" onerror="this.src='https://via.placeholder.com/60x28'">
+                                    <span class="game-name">${game.name}</span>
+                                    ${sharedTag}
+                                </div>
+                            </td>
+                            <td style="color:#888; font-family:'Fira Code'; font-size:0.8rem;">${licenseType}</td>
+                            <td style="font-family:'Fira Code'">${playtimeStr}</td>
+                            <td>
+                                <div style="display:flex; align-items:center; gap:8px;">
+                                    <div style="width:50px; height:4px; background:#333; border-radius:2px;">
+                                        <div style="width:${game.achievement_rate}%; height:100%; background:${progressColor}; border-radius:2px;"></div>
+                                    </div>
+                                    <span style="font-size:0.7rem; color:${progressColor}">${game.achievement_rate}%</span>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                });
+                tbody.innerHTML = html;
+
+            } catch (e) {
+                console.error(e);
+                alert("Please open with Live Server. (Ensure output/signed_proof.json exists)");
+            }
+        }
+
+        window.openModal = function(index) {
+            const game = globalData[index];
+            document.getElementById('mTitle').innerText = game.name;
+            const list = document.getElementById('mList');
+
+            if(!game.achievement_details || game.achievement_details.length === 0) {
+                list.innerHTML = "<div style='text-align:center; color:#555; padding:20px;'>No Logged Achievements</div>";
+            } else {
+                let html = '';
+                game.achievement_details.forEach(ach => {
+                    html += `
+                        <div class="ach-row">
+                            <img src="${ach.icon}" style="width:48px; height:48px; border-radius:4px;">
+                            <div>
+                                <div style="color:#fff; font-weight:500;">${ach.name}</div>
+                                <div style="color:#888; font-size:0.8rem; margin:2px 0;">${ach.desc}</div>
+                                <div style="color:var(--accent-gold); font-family:'Fira Code'; font-size:0.75rem;">${ach.time}</div>
+                            </div>
+                        </div>
+                    `;
+                });
+                list.innerHTML = html;
+            }
+            document.getElementById('modal').style.display = 'flex';
+        }
+
+        window.closeModal = function() {
+            document.getElementById('modal').style.display = 'none';
+        }
+
+        init();
+    </script>
+</body>
+</html>
